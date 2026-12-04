@@ -45,6 +45,7 @@ customEnvVars:
   FEATURE_FLAG_PERMISSION_CHECK_ENABLED: "false"
   FEATURE_FLAG_CUSTODIAN_ENABLED: "false"
   FEATURE_FLAG_EXCERPT_ENCRYPTION_ENABLED: "false"
+  FEATURE_FLAG_DEFAULT_COUNTRY_FOR_ROUTING: "false"
 
 # Define custom Container Entrypoint and Arguments (e.g. JVM Tuning)
 # If not given, the Entrypoint defined in Dockerfile will be used

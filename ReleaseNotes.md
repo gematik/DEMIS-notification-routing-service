@@ -1,8 +1,16 @@
 <div style="text-align:right"><img src="https://raw.githubusercontent.com/gematik/gematik.github.io/master/Gematik_Logo_Flag_With_Background.png" width="250" height="47" alt="gematik GmbH Logo"/> <br/> </div> <br/>
 
 # Release notes
-## Release 2.7.3
+## Release 2.7.4
 - Updated minor/patch versions of dependencies
+- fixed routing for missing country code in current address
+- added feature flag FEATURE_FLAG_DEFAULT_COUNTRY_FOR_ROUTING to enable routing for non-German addresses
+- updated docker base image to gematik1/osadl-alpine-openjdk25-jre:1.1.5
+- updated spring-parent to version 4.1.18
+- removed §7.3 pseudo_copy actions from routing config
+
+## Release 2.7.3
+- updated minor/patch versions of dependencies
 - removed FF FEATURE_FLAG_REMOVE_SORMAS_EXCERPTS
 - updated spring-parent to version 4.1.12
 

@@ -31,9 +31,11 @@ import static de.gematik.demis.nrs.test.FileUtil.readResource;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import de.gematik.demis.nrs.NotificationRoutingApplication;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -55,6 +57,10 @@ class NrsIntegrationTest {
       "/integrationtest/requests/laboratory-notification.json";
   private static final String LABORATORY_NOTIFICATION_BLANK =
       "/integrationtest/requests/laboratory-notification.json";
+  private static final String LABORATORY_NOTIFICATION_CURRENT_COUNTRY_BLANK =
+      "/integrationtest/requests/laboratory-notification-current-address-blank-country.json";
+  private static final String LABORATORY_NOTIFICATION_ALL_COUNTRIES_BLANK =
+      "/integrationtest/requests/laboratory-notification-all-addresses-blank-country.json";
   private static final String DISEASE_NOTIFICATION =
       "/integrationtest/requests/disease-notification.json";
   private static final String NOTIFICATION_NOT_PROCESSABLE =
@@ -91,6 +97,85 @@ class NrsIntegrationTest {
                 .param("isTestUser", "false")
                 .param("testUserID", ""))
         .andExpect(status().isOk());
+  }
+
+  @Nested
+  @SpringBootTest(
+      properties = {
+        "nrs.lookup-data-directory=src/test/resources/integrationtest/data/lookup",
+        "feature.flag.default.country.for.routing=true"
+      })
+  class DefaultCountryForRoutingEnabled {
+    @Test
+    void routing_special_case_current_blank_currentIsResponsible() throws Exception {
+      mockMvc
+          .perform(
+              post("/routing/v2")
+                  .contentType(APPLICATION_JSON)
+                  .content(readResource(LABORATORY_NOTIFICATION_CURRENT_COUNTRY_BLANK))
+                  .param("isTestUser", "false")
+                  .param("testUserID", ""))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.healthOffices.NOTIFIED_PERSON_CURRENT").value("1.13"))
+          .andExpect(jsonPath("$.healthOffices.NOTIFIED_PERSON_ORDINARY").value("3.14"))
+          .andExpect(jsonPath("$.healthOffices.NOTIFIED_PERSON_PRIMARY").value("1.10"))
+          .andExpect(jsonPath("$.responsible").value("1.13"));
+    }
+
+    @Test
+    void routing_special_case_all_blank_currentIsResponsible() throws Exception {
+      mockMvc
+          .perform(
+              post("/routing/v2")
+                  .contentType(APPLICATION_JSON)
+                  .content(readResource(LABORATORY_NOTIFICATION_ALL_COUNTRIES_BLANK))
+                  .param("isTestUser", "false")
+                  .param("testUserID", ""))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.healthOffices.NOTIFIED_PERSON_CURRENT").value("1.13"))
+          .andExpect(jsonPath("$.healthOffices.NOTIFIED_PERSON_ORDINARY").value("3.14"))
+          .andExpect(jsonPath("$.healthOffices.NOTIFIED_PERSON_PRIMARY").value("1.10"))
+          .andExpect(jsonPath("$.healthOffices.SUBMITTER").value("3.14"))
+          .andExpect(jsonPath("$.healthOffices.NOTIFIER").value("3.14"))
+          .andExpect(jsonPath("$.responsible").value("1.13"));
+    }
+  }
+
+  @Nested
+  @SpringBootTest(
+      properties = {
+        "nrs.lookup-data-directory=src/test/resources/integrationtest/data/lookup",
+        "feature.flag.default.country.for.routing=false"
+      })
+  class DefaultCountryForRoutingDisabled {
+    @Test
+    void routing_special_case_current_blank_ordinaryIsResponsible() throws Exception {
+      mockMvc
+          .perform(
+              post("/routing/v2")
+                  .contentType(APPLICATION_JSON)
+                  .content(readResource(LABORATORY_NOTIFICATION_CURRENT_COUNTRY_BLANK))
+                  .param("isTestUser", "false")
+                  .param("testUserID", ""))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.healthOffices.NOTIFIED_PERSON_CURRENT").doesNotExist())
+          .andExpect(jsonPath("$.healthOffices.NOTIFIED_PERSON_ORDINARY").value("3.14"))
+          .andExpect(jsonPath("$.healthOffices.NOTIFIED_PERSON_PRIMARY").value("1.10"))
+          .andExpect(jsonPath("$.responsible").value("3.14"));
+    }
+
+    @Test
+    void routing_special_case_all_blank_throwsUnprocessableContent() throws Exception {
+      mockMvc
+          .perform(
+              post("/routing/v2")
+                  .contentType(APPLICATION_JSON)
+                  .content(readResource(LABORATORY_NOTIFICATION_ALL_COUNTRIES_BLANK))
+                  .param("isTestUser", "false")
+                  .param("testUserID", ""))
+          .andExpect(status().isUnprocessableContent())
+          .andExpect(content().string("NRS-003: no responsible health department found."));
+    }
   }
 
   @Test

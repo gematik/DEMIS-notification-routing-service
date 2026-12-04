@@ -3,7 +3,7 @@
 
 | Name | Type | Description | Notes |
 |------------ | ------------- | ------------- | -------------|
-| **allowedRoles** | **Set** |  | [optional] [default to null] |
+| **allowedRoles** | **Set** |  | [default to null] |
 | **bundleActions** | [**Set**](BundleAction.md) |  | [optional] [default to null] |
 | **custodian** | **String** |  | [optional] [default to null] |
 | **healthOffices** | **Map** |  | [optional] [default to null] |

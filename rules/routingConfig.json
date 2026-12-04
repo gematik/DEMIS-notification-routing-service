@@ -210,14 +210,6 @@
             "reproduce",
             "encrypt"
           ]
-        },
-        {
-          "type": "specific_receiver",
-          "specificReceiverId": "1.",
-          "optional": "false",
-          "actions": [
-            "pseudo_copy"
-          ]
         }
       ],
       "allowedRoles": ["pathogen-notification-nonnominal-sender"]
@@ -239,14 +231,6 @@
           "optional": "false",
           "actions": [
             "encrypt"
-          ]
-        },
-        {
-          "type": "specific_receiver",
-          "specificReceiverId": "1.",
-          "optional": "false",
-          "actions": [
-            "pseudo_copy"
           ]
         }
       ],
@@ -270,14 +254,6 @@
           "actions": [
             "reproduce",
             "encrypt"
-          ]
-        },
-        {
-          "type": "specific_receiver",
-          "specificReceiverId": "1.",
-          "optional": "false",
-          "actions": [
-            "pseudo_copy"
           ]
         }
       ],
@@ -404,14 +380,6 @@
             "reproduce",
             "encrypt"
           ]
-        },
-        {
-          "type": "specific_receiver",
-          "specificReceiverId": "1.",
-          "optional": "false",
-          "actions": [
-            "pseudo_copy"
-          ]
         }
       ],
       "allowedRoles": ["disease-notification-nonnominal-sender"]
@@ -433,14 +401,6 @@
           "optional": "false",
           "actions": [
             "encrypt"
-          ]
-        },
-        {
-          "type": "specific_receiver",
-          "specificReceiverId": "1.",
-          "optional": "false",
-          "actions": [
-            "pseudo_copy"
           ]
         }
       ],
