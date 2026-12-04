@@ -81,6 +81,7 @@ public class AddressToHealthOfficeLookup {
   private final boolean isFuzzySearchEnabled;
   private final LookupTree lookupTree;
   private final boolean isSearchComparisonEnabled;
+  private final boolean isDefaultCountryForRoutingEnabled;
 
   public AddressToHealthOfficeLookup(
       final LookupMaps lookupMaps,
@@ -88,19 +89,22 @@ public class AddressToHealthOfficeLookup {
       final LookupTree lookupTree,
       final Statistics statistic,
       @Value("${feature.flag.search.fuzzy}") final boolean isFuzzySearchEnabled,
-      @Value("${feature.flag.search.comparison}") final boolean isSearchComparisonEnabled) {
+      @Value("${feature.flag.search.comparison}") final boolean isSearchComparisonEnabled,
+      @Value("${feature.flag.default.country.for.routing}")
+          final boolean isDefaultCountryForRoutingEnabled) {
     this.lookupMaps = lookupMaps;
     this.normalizer = normalizer;
     this.statistic = statistic;
     this.isFuzzySearchEnabled = isFuzzySearchEnabled;
     this.isSearchComparisonEnabled = isSearchComparisonEnabled;
+    this.isDefaultCountryForRoutingEnabled = isDefaultCountryForRoutingEnabled;
     this.lookupTree = lookupTree;
   }
 
   public Optional<String> lookup(final AddressDTO address) {
     Objects.requireNonNull(address, "address is required");
 
-    if (!address.isGerman()) {
+    if (!address.isGerman(isDefaultCountryForRoutingEnabled)) {
       log.info("address not from germany: {}", address.countryCode());
       statistic.incNotGermanAddress(isNotBlank(address.countryCode()));
       return Optional.empty();

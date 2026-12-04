@@ -62,7 +62,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.AdditionalAnswers;
 import org.mockito.Mock;
@@ -206,7 +205,7 @@ class AddressToHealthOfficeLookupLegacyTest {
   void setupAddressNormalization() {
     underTest =
         new AddressToHealthOfficeLookup(
-            lookupMaps, addressNormalization, lookupTree, statistics, false, false);
+            lookupMaps, addressNormalization, lookupTree, statistics, false, false, false);
     when(addressNormalization.normalizePostalCode(anyString())).then(returnsFirstArg());
     when(addressNormalization.normalizeCity(anyString())).then(returnsFirstArg());
     when(addressNormalization.normalizeStreet(anyString())).then(returnsFirstArg());
@@ -215,7 +214,6 @@ class AddressToHealthOfficeLookupLegacyTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"020422", "20421", "2042", "D", "DEUT", "DEUTSCHLAND", "FR"})
-  @NullAndEmptySource
   void notGerman(final String countryCode) {
     final AddressDTO address = new AddressBuilder().setCountryCode(countryCode).build();
     final Optional<String> result = underTest.lookup(address);

@@ -71,7 +71,7 @@ class AddressToHealthOfficeLookupTest {
   void setup() {
     underTest =
         new AddressToHealthOfficeLookup(
-            lookupMaps, addressNormalization, lookupTree, statistics, true, true);
+            lookupMaps, addressNormalization, lookupTree, statistics, true, true, true);
     when(addressNormalization.normalizePostalCode(anyString())).then(returnsFirstArg());
     when(addressNormalization.normalizeCity(anyString())).then(returnsFirstArg());
     when(addressNormalization.normalizeStreet(anyString())).then(returnsFirstArg());
@@ -80,7 +80,6 @@ class AddressToHealthOfficeLookupTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"020422", "20421", "2042", "D", "DEUT", "DEUTSCHLAND", "FR"})
-  @NullAndEmptySource
   void thatAddressesWithoutGermanCountryCodeAreNotLookedUp(final String countryCode) {
     final AddressDTO address = new AddressBuilder().setCountryCode(countryCode).build();
     final Optional<String> result = underTest.lookup(address);
@@ -91,6 +90,7 @@ class AddressToHealthOfficeLookupTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"20422", "DE", "de", "DEU", "deu", "dEu"})
+  @NullAndEmptySource
   void thatAddressesWithGermanCountryCodeAreLookedUp(final String countryCode) {
     final String postalCode = "12345";
     final AddressDTO address =

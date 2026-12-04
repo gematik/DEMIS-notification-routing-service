@@ -41,3 +41,4 @@ feature.flag:
     excerpt.encryption.enabled: false
     permission.check.enabled: false
     custodian.enabled: false
+    default.country.for.routing: ${FEATURE_FLAG_DEFAULT_COUNTRY_FOR_ROUTING:false}

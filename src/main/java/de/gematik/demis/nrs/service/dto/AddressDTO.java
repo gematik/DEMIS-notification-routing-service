@@ -36,7 +36,12 @@ public record AddressDTO(
   public static final Set<String> GERMANY_CODES = Set.of(COUNTRY_CODE_GERMANY, "DE", "DEU");
 
   @JsonIgnore
-  public boolean isGerman() {
-    return countryCode() != null && GERMANY_CODES.contains(countryCode().toUpperCase());
+  public boolean isGerman(final boolean isDefaultCountryForRoutingEnabled) {
+    if (!isDefaultCountryForRoutingEnabled) {
+      return countryCode() != null && GERMANY_CODES.contains(countryCode().toUpperCase());
+    }
+    return countryCode() == null
+        || countryCode().isEmpty()
+        || GERMANY_CODES.contains(countryCode().toUpperCase());
   }
 }

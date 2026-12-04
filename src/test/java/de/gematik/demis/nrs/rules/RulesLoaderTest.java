@@ -67,6 +67,15 @@ class RulesLoaderTest {
           "disease_7_3",
           "disease_7_3_followup");
 
+  final List<String> resultsNot73 =
+      List.of(
+          "laboratory_7_1",
+          "laboratory_7_1_tuberculosis",
+          "laboratory_7_1_anonymous_follow_up",
+          "disease_6_1",
+          "disease_6_1_tuberculosis",
+          "disease_6_1_anonymous_follow_up");
+
   final List<String> covidResults = List.of("laboratory_7_1_covid", "disease_6_1_covid");
 
   final List<String> results73 =
@@ -103,7 +112,7 @@ class RulesLoaderTest {
 
     covidResults.forEach(result -> assertThat(config.results()).doesNotContainKey(result));
 
-    allResults.forEach(
+    resultsNot73.forEach(
         result ->
             assertThat(
                     config.results().get(result).routesTo().stream()
@@ -113,6 +122,17 @@ class RulesLoaderTest {
                                     && route.actions().contains(ActionType.PSEUDO_COPY)
                                     && !route.actions().contains(ActionType.ENCRYPT)))
                 .isTrue());
+
+    results73.forEach(
+        result ->
+            assertThat(
+                    config.results().get(result).routesTo().stream()
+                        .anyMatch(
+                            route ->
+                                route.type().equals(RulesResultTypeEnum.SPECIFIC_RECEIVER)
+                                    && route.actions().contains(ActionType.PSEUDO_COPY)
+                                    && !route.actions().contains(ActionType.ENCRYPT)))
+                .isFalse());
 
     results73.forEach(
         result ->

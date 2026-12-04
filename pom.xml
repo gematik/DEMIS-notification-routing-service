@@ -4,11 +4,11 @@
   <parent>
     <groupId>de.gematik.demis</groupId>
     <artifactId>spring-parent</artifactId>
-    <version>4.1.12</version>
+    <version>4.1.20</version>
     <relativePath></relativePath><!-- lookup parent from repository -->
   </parent>
   <artifactId>notification-routing-service</artifactId>
-  <version>2.7.3-SNAPSHOT</version>
+  <version>2.7.4-SNAPSHOT</version>
   <name>notification-routing-service</name>
   <packaging>jar</packaging>
   <description>Notification Routing Service</description>
@@ -19,7 +19,7 @@
     </license>
   </licenses>
   <properties>
-    <ucum.version>1.0.10</ucum.version>
+    <ucum.version>1.0.11</ucum.version>
     <icu4j.version>77.1</icu4j.version>
     <commons.csv.version>1.14.1</commons.csv.version>
     <sonar.exclusions>**/de/gematik/demis/nrs/util/sis2/*,</sonar.exclusions>
@@ -31,17 +31,17 @@
         <artifactId>icu4j</artifactId>
         <version>${icu4j.version}</version>
       </dependency>
-      <dependency>
-        <groupId>org.apache.commons</groupId>
-        <artifactId>commons-csv</artifactId>
-        <version>${commons.csv.version}</version>
-      </dependency>
     </dependencies>
   </dependencyManagement>
   <dependencies>
     <dependency>
       <groupId>de.gematik.demis</groupId>
       <artifactId>fhir-parser-library</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-csv</artifactId>
+      <version>${commons.csv.version}</version>
     </dependency>
     <dependency>
       <groupId>de.gematik.demis</groupId>
