@@ -31,13 +31,11 @@ import static de.gematik.demis.nrs.api.dto.BundleActionType.CREATE_PSEUDONYM_REC
 import static de.gematik.demis.nrs.rules.model.RulesResultTypeEnum.RESPONSIBLE_HEALTH_OFFICE;
 import static de.gematik.demis.nrs.rules.model.RulesResultTypeEnum.SPECIFIC_RECEIVER;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -47,15 +45,11 @@ import de.gematik.demis.nrs.api.dto.RuleBasedRouteDTO;
 import de.gematik.demis.nrs.rules.model.ActionType;
 import de.gematik.demis.nrs.rules.model.Route;
 import de.gematik.demis.nrs.service.NotificationRoutingService;
-import de.gematik.demis.nrs.service.dto.AddressDTO;
-import de.gematik.demis.nrs.service.lookup.AddressToHealthOfficeLookup;
 import de.gematik.demis.nrs.util.SequencedSets;
 import de.gematik.demis.service.base.error.rest.ErrorHandlerConfiguration;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
-import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -71,38 +65,10 @@ import org.springframework.test.web.servlet.MockMvc;
 class NotificationRoutingControllerTest {
 
   private static final String URL_DETERMINE_RULE_BASED_ROUTING = "/routing/v2";
-  private static final String URL_FIND_HEALTH_OFFICE_BY_ADDRESS = "/routing/health-office";
 
   @Autowired private MockMvc mockMvc;
 
   @MockitoBean private NotificationRoutingService notificationRoutingService;
-  @MockitoBean private AddressToHealthOfficeLookup healthDepartmentLookupService;
-
-  @Test
-  void findHealthOfficeByAddress_success() throws Exception {
-    final AddressDTO address = new AddressDTO("TestStr.", "1a", "12345", "berlin", "DEU");
-    final String healthOffice = "1.23.45";
-    when(healthDepartmentLookupService.lookup(address)).thenReturn(Optional.of(healthOffice));
-    mockMvc
-        .perform(
-            get(URL_FIND_HEALTH_OFFICE_BY_ADDRESS)
-                .queryParam("countryCode", address.countryCode())
-                .queryParam("postalCode", address.postalCode())
-                .queryParam("city", address.city())
-                .queryParam("street", address.street())
-                .queryParam("no", address.no()))
-        .andExpect(status().isOk())
-        .andExpect(content().string(Matchers.equalTo(healthOffice)));
-  }
-
-  @Test
-  void findHealthOfficeByAddress_notFound() throws Exception {
-    when(healthDepartmentLookupService.lookup(any())).thenReturn(Optional.empty());
-    mockMvc
-        .perform(get(URL_FIND_HEALTH_OFFICE_BY_ADDRESS))
-        .andExpect(status().isOk())
-        .andExpect(content().string(Matchers.blankString()));
-  }
 
   @Test
   void determineRuleBasedRouting_success() throws Exception {
@@ -181,8 +147,7 @@ class NotificationRoutingControllerTest {
           .thenReturn(routingOutput);
 
       final NotificationRoutingController controller =
-          new NotificationRoutingController(
-              notificationRoutingService, healthDepartmentLookupService);
+          new NotificationRoutingController(notificationRoutingService);
       final Object actual = controller.determineRuleBasedRouting("any", false, "any");
       assertThat(actual).isInstanceOf(RuleBasedRouteDTO.class);
     }
@@ -204,8 +169,7 @@ class NotificationRoutingControllerTest {
           .thenReturn(routingOutput);
 
       final NotificationRoutingController controller =
-          new NotificationRoutingController(
-              notificationRoutingService, healthDepartmentLookupService);
+          new NotificationRoutingController(notificationRoutingService);
       final Object actual = controller.determineRuleBasedRouting("any", false, "any");
       assertThat(actual).isInstanceOf(RuleBasedRouteDTO.class);
       assertThat(actual)

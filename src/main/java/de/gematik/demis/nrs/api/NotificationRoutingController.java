@@ -27,34 +27,23 @@ package de.gematik.demis.nrs.api;
  * #L%
  */
 
-import static de.gematik.demis.nrs.service.dto.AddressDTO.COUNTRY_CODE_GERMANY;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
 import de.gematik.demis.nrs.api.dto.RuleBasedRouteDTO;
 import de.gematik.demis.nrs.service.NotificationRoutingService;
-import de.gematik.demis.nrs.service.dto.AddressDTO;
-import de.gematik.demis.nrs.service.lookup.AddressToHealthOfficeLookup;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/")
 public class NotificationRoutingController {
 
   private final NotificationRoutingService notificationRoutingService;
-  private final AddressToHealthOfficeLookup healthOfficeLookupService;
 
   @Autowired
   public NotificationRoutingController(
-      final NotificationRoutingService notificationRoutingService,
-      final AddressToHealthOfficeLookup healthOfficeLookupService) {
+      final NotificationRoutingService notificationRoutingService) {
     this.notificationRoutingService = notificationRoutingService;
-    this.healthOfficeLookupService = healthOfficeLookupService;
   }
 
   @PostMapping(
@@ -70,17 +59,5 @@ public class NotificationRoutingController {
         notificationRoutingService.determineRuleBasedRouting(fhirNotification, isTestUser, sender);
 
     return routing;
-  }
-
-  @GetMapping("/routing/health-office")
-  public String findHealthOfficeByAddress(
-      @RequestParam(required = false) final String street,
-      @RequestParam(required = false) final String no,
-      @RequestParam(required = false) final String postalCode,
-      @RequestParam(required = false) final String city,
-      @RequestParam(required = false, defaultValue = COUNTRY_CODE_GERMANY)
-          final String countryCode) {
-    final AddressDTO addressDTO = new AddressDTO(street, no, postalCode, city, countryCode);
-    return healthOfficeLookupService.lookup(addressDTO).orElse("");
   }
 }
