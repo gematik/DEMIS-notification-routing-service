@@ -1,6 +1,11 @@
 <div style="text-align:right"><img src="https://raw.githubusercontent.com/gematik/gematik.github.io/master/Gematik_Logo_Flag_With_Background.png" width="250" height="47" alt="gematik GmbH Logo"/> <br/> </div> <br/>
 
 # Release notes
+## Release 2.7.5
+- removed unused api endpoint /routing/health-office
+- updated spring-parent to version 4.1.22 (fixes jackson CVEs)
+- updated docker base image to gematik1/osadl-alpine-openjdk25-jre:1.1.6
+
 ## Release 2.7.4
 - Updated minor/patch versions of dependencies
 - fixed routing for missing country code in current address

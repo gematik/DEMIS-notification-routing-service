@@ -1,6 +1,6 @@
 # Declare Source Digest for the Base Image
-ARG SOURCE_DIGEST=sha256:f8b9183ed95b2d695729093887391fe30f77ff195724075ac48cb27c130f5a63
-FROM gematik1/osadl-alpine-openjdk25-jre:1.1.5@${SOURCE_DIGEST}
+ARG SOURCE_DIGEST=sha256:cf72e65be370c1bebef3208b9c132fb4b3e0ed1cb15744fb1fe2d4dbead7cf49
+FROM gematik1/osadl-alpine-openjdk25-jre:1.1.6@${SOURCE_DIGEST}
 
 # Redeclare Source Digest to be used in the build context
 # https://docs.docker.com/engine/reference/builder/#understand-how-arg-and-from-interact
